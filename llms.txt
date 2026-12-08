@@ -1,0 +1,23 @@
+# Hyperliquid MCP Server for AI Agents (OpenFinance)
+
+> Independent; not affiliated with Hyperliquid. Research and trade Hyperliquid from Claude, ChatGPT, Cursor or any MCP client through OpenFinance's hosted MCP server at https://api.openfinance.tech/agent/mcp. OpenFinance handles sign-in, wallets and Hyperliquid setup: no private key or agent-wallet key in your config, nothing to install.
+
+- One step: `npx skills add openfinance-tech/skills -y`, or add the MCP URL https://api.openfinance.tech/agent/mcp (Streamable HTTP) to any AI app
+- Auth: OAuth 2.1, or header x-api-key: open_... (key from openfinance.tech, sidebar, External AI)
+- Tool: hyperliquid, with an action parameter (34 actions: prices, funding, order books, candles, HIP-3 markets by category, positions on every exchange, any wallet's positions, limit/IOC/post-only/market-style orders, take-profit and stop-loss, TWAP, leverage and isolated margin, withdrawals, HIP-4 outcome markets)
+- Markets: every Hyperliquid perp; HIP-3 stock, index, commodity, FX and pre-IPO perps (names like xyz:NVDA); spot pairs; HIP-4 Yes/No and price-bucket outcome markets
+- Money: USDC only, inside the user's Hyperliquid account; spot and perps share one balance (unified account). Fund from another Hyperliquid account, from the user's other wallets on 40+ chains or Solana (bridged with Relay), or by debit card. USDC sent to the address on Arbitrum is not deposited until it's moved in.
+- Withdraw: to the user's own Arbitrum address, flat $1, about 5 minutes
+- Fee: 0.025% (2.5 basis points) per Hyperliquid trade, on top of Hyperliquid's fees. No KYC on OpenFinance.
+- Works in: Claude (web, desktop, mobile), ChatGPT, Grok, Meta Muse, OpenClaw, Hermes Agent, Cursor, VS Code, Codex, Gemini CLI, Windsurf, any MCP client.
+- Safety: the agent confirms every order with the user first. Funds only move between the user's own wallets; sending to anyone else needs a sign-in on openfinance.tech and an authenticator code. No server-side size or leverage limits.
+- Paper trading: no testnet or built-in switch; the agent can build a paper-trading system for the user to use before trading live.
+- Not supported here: options (they stay in the OpenFinance app, through the user's own IBKR or Robinhood account).
+
+## Docs
+
+- [README](https://github.com/openfinance-tech/hyperliquid-mcp/blob/main/README.md): setup, funding, markets, tools, safety, FAQ
+- [AGENTS.md](https://github.com/openfinance-tech/hyperliquid-mcp/blob/main/AGENTS.md): action routing and rules for agents
+- Per-app guides: [Claude](https://github.com/openfinance-tech/hyperliquid-mcp/blob/main/docs/claude.md), [ChatGPT](https://github.com/openfinance-tech/hyperliquid-mcp/blob/main/docs/chatgpt.md), [Grok](https://github.com/openfinance-tech/hyperliquid-mcp/blob/main/docs/grok.md), [Meta Muse](https://github.com/openfinance-tech/hyperliquid-mcp/blob/main/docs/muse.md), [OpenClaw](https://github.com/openfinance-tech/hyperliquid-mcp/blob/main/docs/openclaw.md), [Hermes Agent](https://github.com/openfinance-tech/hyperliquid-mcp/blob/main/docs/hermes-agent.md), [Claude Code](https://github.com/openfinance-tech/hyperliquid-mcp/blob/main/docs/claude-code.md), [Codex](https://github.com/openfinance-tech/hyperliquid-mcp/blob/main/docs/codex.md), [Cursor](https://github.com/openfinance-tech/hyperliquid-mcp/blob/main/docs/cursor.md)
+- [OpenFinance MCP server](https://github.com/openfinance-tech/mcp): every market and client
+- [Hyperliquid MCP server](https://openfinance.tech/agents/hyperliquid-mcp-server)

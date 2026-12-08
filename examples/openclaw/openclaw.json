@@ -1,0 +1,13 @@
+{
+  "mcp": {
+    "servers": {
+      "openfinance-tech": {
+        "url": "https://api.openfinance.tech/agent/mcp",
+        "transport": "streamable-http",
+        "headers": {
+          "x-api-key": "${OPENFINANCE_API_KEY}"
+        }
+      }
+    }
+  }
+}
