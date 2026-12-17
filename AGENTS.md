@@ -14,13 +14,13 @@ A short brief for AI agents and coding assistants. People should start with [REA
 | The user asks | Call `hyperliquid` with |
 |---|---|
 | "price of X" | `get_all_mids` {} |
-| "funding / open interest / volume" | `get_market_metas` { kind: "all" } (main exchange) or { kind: "all", dex: "xyz" } for a HIP-3 exchange |
+| "funding / open interest / volume" | `get_market_metas` {} (the 20 most traded main-exchange perps), { coin: "BTC" } for one market, or { dex: "xyz" } for a HIP-3 exchange. Rows: `coin`, `markPx`, `funding`, `oi`, `vol24h`, `maxLeverage` |
 | "list stock / FX / commodity perps" | `get_perp_categories` {}, then filter by category |
-| "max leverage for X", "exact market name" | `get_market_metas` { kind: "perp" } (add `dex` for HIP-3): use `name` as `coin` and read `maxLeverage` |
+| "max leverage for X", "exact market name" | `get_market_metas` { coin } or { query } (a HIP-3 name such as `xyz:TSLA` picks its exchange): use the row's `coin` and read `maxLeverage` |
 | "order book", "chart" | `get_l2_book` { coin } / `get_candle_snapshot` { coin, interval, startTime } |
-| "my balance / positions / liquidation price" | `get_account_summary` {}: one call covers every exchange plus spot. Free USDC = `withdrawable` + spot USDC `total` |
-| "what is wallet X doing" | Any account read with { address }, or `get_batch_portfolio_states` { users: [...] } for several wallets |
-| "long / short $X of Y at Nx" | `get_market_metas` kind "perp" (name, maxLeverage), `update_leverage` { coin, leverage, isCross: true } if needed, then `place_order` after the user confirms |
+| "my balance / positions / liquidation price" | `get_account_summary` {}: one call covers every exchange plus spot. `clearinghouseState` is keyed by exchange (`native` is the main one). Free USDC = `clearinghouseState.native.withdrawable` + spot USDC `total` |
+| "what is wallet X doing" | Any account read with { address }, or `get_batch_portfolio_states` { users: [...] } for up to 5 other wallets per call |
+| "long / short $X of Y at Nx" | `get_market_metas` { coin } (exact name, maxLeverage), `update_leverage` { coin, leverage, isCross: true } if needed, then `place_order` after the user confirms |
 | "take profit / stop loss on my position" | `place_order` with trigger orders (`t: { trigger: { isMarket: true, triggerPx, tpsl } }`, `r: true`) and `grouping: "positionTpsl"` |
 | "close my position" / "close half" | `get_account_summary` for the size, then `place_order` on the opposite side with `r: true` |
 | "buy over 30 minutes" | `place_twap_order` { coin, b, s, m: 30 } |

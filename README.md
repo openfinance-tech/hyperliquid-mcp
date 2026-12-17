@@ -236,7 +236,7 @@ Sign in with OpenFinance when asked, then ask: *"What's BTC's funding rate on Hy
     </td>
     <td width="33%" valign="top">
       <h3>🔎 Research any trader</h3>
-      Any wallet's positions, fills and funding, or a whole watchlist in one call. Live books, candles and funding.
+      Any wallet's positions, fills and funding, or up to 5 wallets in one call. Live books, candles and funding.
     </td>
   </tr>
 </table>
@@ -253,11 +253,11 @@ Sign in with OpenFinance when asked, then ask: *"What's BTC's funding rate on Hy
 | HIP-3 stock, commodity and FX perps by category | ➖ Some servers | ✅ |
 | Hyperliquid API changes handled for you | ❌ Wait for the maintainer to ship an update | ✅ On the server |
 | A leaked key can't send your funds to someone else | ➖ Only if you use a Hyperliquid agent (API) wallet, not your main key | ✅ It can still trade ([see FAQ](#faq)) |
-| Any wallet's positions, and a watchlist in one call | ➖ Mostly your own account | ✅ |
+| Any wallet's positions, and up to 5 wallets in one call | ➖ Mostly your own account | ✅ |
 | Polymarket, memecoins and onchain stocks in the same account | ❌ | ✅ |
 
 > [!NOTE]
-> **Where others are ahead.** A local open-source server keeps your key on your own machine, you can read its code, and some support Hyperliquid's testnet. Read-only research servers such as Bitquery and Ironflow have deeper indexed history (liquidations, leaderboards). OpenFinance is hosted and closed source, signs on its servers, and has one key per account with no read-only scope yet. It has no testnet, doesn't enforce trade-size or leverage limits on the server, and charges 0.025% per trade on top of Hyperliquid's fees. Your agent can build a paper-trading system for you (see [Paper trading](#paper-trading)).
+> **Where others are ahead.** A local open-source server keeps your key on your own machine, you can read its code, and some support Hyperliquid's testnet. Read-only research servers such as Bitquery and Ironflow have deeper indexed history (liquidations, leaderboards). OpenFinance is hosted and closed source, and signs on its servers. It has no testnet, doesn't enforce trade-size or leverage limits on the server, and charges 0.025% per trade on top of Hyperliquid's fees. Your agent can build a paper-trading system for you (see [Paper trading](#paper-trading)).
 >
 > <sub>"Typical open-source local server" is based on the READMEs of the most-starred open-source Hyperliquid MCP servers on GitHub, checked in December 2026.</sub>
 
@@ -456,7 +456,7 @@ Everything sits behind one MCP tool, `hyperliquid`, with an `action` parameter. 
 |:---:|---|---|---|
 | 📊 | **Market data** | `get_all_mids`, `get_market_metas`, `get_perp_categories`, `get_l2_book`, `get_candle_snapshot`, `get_token_details`, `get_all_dexs_asset_ctxs`, `set_all_dexs_asset_ctxs_subscription`, `get_ws_status` | Prices, funding, open interest, 24h volume, order books, candles from 1m to 1M, and HIP-3 markets by category |
 | 👛 | **Your account** | `get_account_summary`, `get_deposit_address`, `get_user_abstraction`, ✍️ `set_user_abstraction`, `get_rate_limit` | Positions on every exchange plus spot balances in one call, your equity curve, and the unified-account switch |
-| 🔎 | **Any wallet** | `get_batch_portfolio_states` (and the `address` option on every account read) | Another trader's positions, orders, fills and funding, or a whole watchlist at once |
+| 🔎 | **Any wallet** | `get_batch_portfolio_states` (and the `address` option on every account read) | Another trader's positions, orders, fills and funding, or up to 5 wallets at once |
 | 🎯 | **Orders** | ✍️ `place_order`, ✍️ `modify_order`, ✍️ `cancel_order`, `get_open_orders`, `get_historical_orders`, `get_order_status` | Limit, post-only, IOC and market-style orders; take-profit and stop-loss; change or cancel resting orders |
 | ⏱️ | **TWAP** | ✍️ `place_twap_order`, ✍️ `terminate_twap_order`, `get_twap_fills` | Split a large order over minutes, then watch each slice |
 | 🧾 | **Fills and funding** | `get_user_fills`, `get_user_funding_history` | Trade history and funding paid or received |
@@ -673,7 +673,7 @@ These read data only, so they can run on their own safely. Anything that trades 
 Read-only scripts that connect with your API key and print the most traded Hyperliquid perps with their price, funding, open interest and maximum leverage. They never place orders.
 
 ```bash
-export OPENFINANCE_API_KEY="open_..."   # from openfinance.tech → External AI
+export OPENFINANCE_API_KEY="open_..."   # from openfinance.tech → External AI (a Read only key is enough)
 
 # TypeScript
 cd examples/typescript && npm install && npx tsx list-markets.ts
@@ -698,7 +698,9 @@ Check the server is reachable without a key (a `401` is expected):
 
 | Problem | Fix |
 |---|---|
-| `401 Unauthorized` | Not signed in, or the key is wrong. Re-run your app's sign-in, or copy the key again from **External AI** (it starts with `open_`). |
+| `401 Unauthorized` | Not signed in, or the key is wrong. Re-run your app's sign-in, or check the key (it starts with `open_`). A key is shown only once, so if you've lost it, create a new one on **External AI**. |
+| `403 read_only_key` | You connected with a read-only key. Reads work; orders, leverage changes and withdrawals need a full-access key. |
+| `503 HYPERLIQUID_BUSY` on a read | Hyperliquid limits how often OpenFinance can read it, and that limit (or your share of it) is used up for the moment. Wait a few seconds, or up to a minute if the message says it's your share, and poll less often. Orders, cancels and transfers are never refused for this. |
 | The tools don't appear | Most apps read MCP settings at startup. Fully quit and reopen, or reload the servers. |
 | An order is rejected for funds | Ask *"What's my Hyperliquid balance?"*. USDC still on Arbitrum or another chain isn't in Hyperliquid yet: ask your agent to move it in. |
 | `BAD_ORDER` | The order used long field names (`is_buy`, `sz`, `limit_px`). Hyperliquid wants `b`, `s`, `p`. Your agent can retry with the right names. |
