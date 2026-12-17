@@ -25,27 +25,23 @@ export const usd = (x: number): string => {
   return `$${x.toFixed(2)}`;
 };
 
-type Meta = { name?: string; maxLeverage?: number; isDelisted?: boolean };
-type Ctx = { markPx?: string; funding?: string; openInterest?: string; dayNtlVlm?: string };
+type Row = { coin?: string; markPx?: string; funding?: string; oi?: string; vol24h?: string; maxLeverage?: number };
 
-// get_market_metas kind "all" returns [meta, contexts]: meta.universe[i] matches contexts[i].
+// get_market_metas returns { rows: [{ coin, markPx, funding, oi, vol24h, maxLeverage, ... }] },
+// already sorted by 24h volume. oi is in the asset, so it's multiplied by the price for dollars.
 export function render(text: string, top = 10): string[] {
-  const data = unwrap(text);
-  if (!Array.isArray(data) || data.length !== 2 || typeof data[0] !== "object") return [text];
-  const universe: Meta[] = (data[0] as { universe?: Meta[] }).universe ?? [];
-  const ctxs = data[1] as Ctx[];
-  const rows = universe
-    .map((meta, i) => ({ meta, ctx: ctxs[i] }))
-    .filter(({ meta, ctx }) => !meta.isDelisted && ctx)
-    .map(({ meta, ctx }) => {
-      const mark = Number(ctx.markPx ?? 0);
+  const data = unwrap(text) as { rows?: Row[] } | null;
+  if (!data || !Array.isArray(data.rows)) return [text];
+  const rows = data.rows
+    .map((r) => {
+      const mark = Number(r.markPx ?? 0);
       return {
-        name: meta.name ?? "?",
+        name: r.coin ?? "?",
         mark,
-        funding: Number(ctx.funding ?? 0) * 100, // % per hour
-        oi: Number(ctx.openInterest ?? 0) * mark,
-        vol: Number(ctx.dayNtlVlm ?? 0),
-        lev: meta.maxLeverage ?? "?",
+        funding: Number(r.funding ?? 0) * 100, // % per hour
+        oi: Number(r.oi ?? 0) * mark,
+        vol: Number(r.vol24h ?? 0),
+        lev: r.maxLeverage ?? "?",
       };
     })
     .sort((a, b) => b.vol - a.vol)
@@ -81,7 +77,7 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const args: Record<string, string> = { action: "get_market_metas", kind: "all" };
+  const args: Record<string, string | number> = { action: "get_market_metas", limit: 10 };
   if (dex) args.dex = dex;
   const res = await client.callTool({ name: "hyperliquid", arguments: args });
   const text = (res.content as { type: string; text?: string }[]).map((c) => c.text ?? "").join("\n");

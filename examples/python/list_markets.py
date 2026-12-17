@@ -56,24 +56,24 @@ def usd(x):
 
 
 def render(text, top=10):
-    """Pair each market with its live context and print the most traded ones."""
+    """Print the most traded markets."""
     data = unwrap(text)
-    # get_market_metas kind="all" returns [meta, contexts]: meta.universe[i] matches contexts[i]
-    if not (isinstance(data, list) and len(data) == 2 and isinstance(data[0], dict)):
+    # get_market_metas returns {"rows": [{coin, markPx, funding, oi, vol24h, maxLeverage, ...}]},
+    # already sorted by 24h volume. oi is in the asset, so it's multiplied by the price for dollars.
+    if not (isinstance(data, dict) and isinstance(data.get("rows"), list)):
         return [text]
-    universe, ctxs = data[0].get("universe", []), data[1]
     rows = []
-    for meta, ctx in zip(universe, ctxs):
-        if meta.get("isDelisted") or not isinstance(ctx, dict):
+    for r in data["rows"]:
+        if not isinstance(r, dict):
             continue
-        mark = float(ctx.get("markPx") or 0)
+        mark = float(r.get("markPx") or 0)
         rows.append({
-            "name": meta.get("name", "?"),
+            "name": r.get("coin", "?"),
             "mark": mark,
-            "funding": float(ctx.get("funding") or 0) * 100,  # % per hour
-            "oi": float(ctx.get("openInterest") or 0) * mark,
-            "vol": float(ctx.get("dayNtlVlm") or 0),
-            "lev": meta.get("maxLeverage", "?"),
+            "funding": float(r.get("funding") or 0) * 100,  # % per hour
+            "oi": float(r.get("oi") or 0) * mark,
+            "vol": float(r.get("vol24h") or 0),
+            "lev": r.get("maxLeverage", "?"),
         })
     rows.sort(key=lambda r: r["vol"], reverse=True)
     out = [f"{'Market':<14}{'Price':>14}{'Funding/hr':>12}{'Open interest':>15}{'24h volume':>13}{'Max lev':>9}"]
@@ -86,7 +86,7 @@ async def main(dex):
     key = os.environ.get("OPENFINANCE_API_KEY")
     if not key:
         sys.exit("Set OPENFINANCE_API_KEY first (openfinance.tech → External AI). It starts with open_.")
-    args = {"action": "get_market_metas", "kind": "all"}
+    args = {"action": "get_market_metas", "limit": 10}
     if dex:
         args["dex"] = dex
     async with connect(URL, {"x-api-key": key}) as (read, write):

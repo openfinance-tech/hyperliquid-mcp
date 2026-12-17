@@ -673,7 +673,7 @@ These read data only, so they can run on their own safely. Anything that trades 
 Read-only scripts that connect with your API key and print the most traded Hyperliquid perps with their price, funding, open interest and maximum leverage. They never place orders.
 
 ```bash
-export OPENFINANCE_API_KEY="open_..."   # from openfinance.tech → External AI
+export OPENFINANCE_API_KEY="open_..."   # from openfinance.tech → External AI (a Read only key is enough)
 
 # TypeScript
 cd examples/typescript && npm install && npx tsx list-markets.ts
@@ -698,7 +698,9 @@ Check the server is reachable without a key (a `401` is expected):
 
 | Problem | Fix |
 |---|---|
-| `401 Unauthorized` | Not signed in, or the key is wrong. Re-run your app's sign-in, or copy the key again from **External AI** (it starts with `open_`). |
+| `401 Unauthorized` | Not signed in, or the key is wrong. Re-run your app's sign-in, or check the key (it starts with `open_`). A key is shown only once, so if you've lost it, create a new one on **External AI**. |
+| `403 read_only_key` | You connected with a read-only key. Reads work; orders, leverage changes and withdrawals need a full-access key. |
+| `503 HYPERLIQUID_BUSY` on a read | Hyperliquid limits how often OpenFinance can read it, and that limit (or your share of it) is used up for the moment. Wait a few seconds, or up to a minute if the message says it's your share, and poll less often. Orders, cancels and transfers are never refused for this. |
 | The tools don't appear | Most apps read MCP settings at startup. Fully quit and reopen, or reload the servers. |
 | An order is rejected for funds | Ask *"What's my Hyperliquid balance?"*. USDC still on Arbitrum or another chain isn't in Hyperliquid yet: ask your agent to move it in. |
 | `BAD_ORDER` | The order used long field names (`is_buy`, `sz`, `limit_px`). Hyperliquid wants `b`, `s`, `p`. Your agent can retry with the right names. |
